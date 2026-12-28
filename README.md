@@ -7,7 +7,7 @@
 [![Em produção](https://img.shields.io/badge/status-em%20produ%C3%A7%C3%A3o-2e9e5b?style=for-the-badge)](https://painelsamu192.vercel.app)
 [![Vercel](https://img.shields.io/badge/deploy-Vercel-000?style=for-the-badge&logo=vercel)](https://painelsamu192.vercel.app)
 [![Neon](https://img.shields.io/badge/banco-Neon%20Postgres-00e599?style=for-the-badge&logo=postgresql&logoColor=white)](https://neon.tech)
-[![Testes](https://img.shields.io/badge/testes-31%20passando-2e9e5b?style=for-the-badge&logo=playwright)](#testes)
+[![Testes](https://img.shields.io/badge/testes-32%20passando-2e9e5b?style=for-the-badge&logo=playwright)](#testes)
 
 **🟢 Sistema em produção, usado pela coordenação do SAMU 192 para apresentar a produtividade do serviço.**
 
@@ -136,7 +136,7 @@ data;hora;bairro;idade;sexo;especialidade;obito;terceiros;qta
 
 ### 5. Relatório em PDF
 
-**Exportar PDF** gera um relatório A4 paisagem com os filtros aplicados, pronto para a apresentação da coordenação:
+**Exportar PDF** gera um relatório A4 paisagem com os filtros aplicados, pronto para a apresentação da coordenação. As tabelas têm cabeçalhos e valores centralizados:
 
 | Página | Conteúdo |
 |---|---|
@@ -167,7 +167,7 @@ data;hora;bairro;idade;sexo;especialidade;obito;terceiros;qta
 | **Horário de pico** | Hora cheia (00h–23h) com mais ocorrências. Dia = 07h–19h, noite = 19h–07h |
 | **Dia da semana** | Dia (seg–dom) com mais ocorrências; indica empate quando houver |
 | **Bairro** | Ranking dos 10 bairros com mais atendimentos |
-| **Especialidades** | Atendimentos e óbitos por especialidade |
+| **Especialidades** | Atendimentos e óbitos por especialidade. Registro sem especialidade entra como **ÓBITO**, **QTA** ou **TERCEIROS**, conforme a situação |
 | **Óbitos** | Total e percentual sobre os atendimentos |
 | **Terceiros / QTA** | Total e percentual de acionamentos sem atendimento ao paciente |
 | **Idade média** | Média das idades informadas (terceiros e QTA não entram) e faixa mais atendida |
@@ -272,7 +272,7 @@ API_LOCAL=1 npm start
 
 ## Testes
 
-**31 testes end-to-end** com [Playwright](https://playwright.dev/) no Google Chrome. Os testes de API rodam **contra o Neon de verdade**, numa tabela isolada (`atendimentos_teste`) que é apagada ao final, sem tocar nos dados de produção.
+**32 testes end-to-end** com [Playwright](https://playwright.dev/) no Google Chrome. Os testes de API rodam **contra o Neon de verdade**, numa tabela isolada (`atendimentos_teste`) que é apagada ao final, sem tocar nos dados de produção.
 
 ```bash
 npm install
@@ -284,7 +284,7 @@ BASE_URL=http://localhost:8080 npm test    # testa o container Docker
 | Grupo | O que é verificado |
 |---|---|
 | Carregamento | Dados de exemplo, indicadores, 8 gráficos, imagens |
-| Regras de negócio | Faixas etárias, turno, dia da semana, normalização da importação |
+| Regras de negócio | Faixas etárias, turno, dia da semana, especialidade pela situação (ÓBITO/QTA/TERCEIROS), normalização da importação |
 | Cadastro | Novo, terceiros, QTA, salvar e cadastrar outro, validação, edição, exclusão, persistência, proteção contra HTML |
 | Filtros | Sexo, óbito, atendido por, especialidade, faixa etária, período, limpar, busca |
 | Importação / Exportação | CSV com `;` e acentos, mesclar, JSON antigo, CSV ida e volta, PDF |
