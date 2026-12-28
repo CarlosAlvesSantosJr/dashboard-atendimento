@@ -77,6 +77,17 @@ test.describe('Regras de negócio', () => {
     expect(labels.length).toBe(20);
   });
 
+  test('sem especialidade, agrupa por ÓBITO, QTA ou TERCEIROS', async ({ page }) => {
+    const r = await page.evaluate(() => [
+      especialidade({ motivo: 'Trauma', obito: true }),
+      especialidade({ motivo: '', obito: true }),
+      especialidade({ motivo: '', qta: true }),
+      especialidade({ motivo: '', terceiros: true }),
+      especialidade({ motivo: '' })
+    ]);
+    expect(r).toEqual(['Trauma', 'ÓBITO', 'QTA', 'TERCEIROS', 'Não informado']);
+  });
+
   test('turno e dia da semana', async ({ page }) => {
     const r = await page.evaluate(() => [turno('06:59'), turno('07:00'), turno('18:59'), turno('19:00'), diaSemana('2026-11-01'), diaSemana('2026-11-02')]);
     expect(r).toEqual(['noite', 'dia', 'dia', 'noite', 0, 1]);

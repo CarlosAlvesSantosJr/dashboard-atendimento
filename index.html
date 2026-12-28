@@ -872,7 +872,10 @@ function rotuloFaixa(id) { const f = FAIXAS.find(f => f.id === id); return f.id 
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const ORDEM_SEMANA = [1, 2, 3, 4, 5, 6, 0];
 function diaSemana(iso) { return new Date(iso + 'T12:00:00').getDay(); }
-function especialidade(d) { return d.motivo || 'Não informado'; }
+// Sem especialidade digitada, o registro é agrupado pela situação (ÓBITO, QTA ou TERCEIROS).
+function especialidade(d) {
+  return d.motivo || (d.obito ? 'ÓBITO' : d.qta ? 'QTA' : d.terceiros ? 'TERCEIROS' : 'Não informado');
+}
 function pct(n, total) { return total ? (n / total * 100).toFixed(1).replace('.', ',') + '%' : '—'; }
 function ordenar(lista) { return [...lista].sort((a, b) => (b.data + b.hora).localeCompare(a.data + a.hora)); }
 
@@ -1547,9 +1550,8 @@ async function exportarPDF() {
     startY: inicio,
     margin: { left: M, right: M, top: 22 },
     theme: 'grid',
-    styles: { fontSize: 9, cellPadding: 2, lineColor: [227, 232, 239] },
-    headStyles: { fillColor: NAVY, textColor: 255 },
-    columnStyles: Object.fromEntries(cabecalho.slice(1).map((_, i) => [i + 1, { halign: 'right' }])),
+    styles: { fontSize: 9, cellPadding: 2, lineColor: [227, 232, 239], halign: 'center', valign: 'middle' },
+    headStyles: { fillColor: NAVY, textColor: 255, halign: 'center' },
     didDrawPage: () => cabecalhoPagina(pdf, titulo, W, M, NAVY, ORANGE)
   });
   const linhaResumo = (nome, sub) => {
@@ -1573,14 +1575,14 @@ async function exportarPDF() {
   pdf.addPage('a4', 'l');
   pdf.autoTable({
     head: [['Data', 'Dia', 'Horário', 'Bairro', 'Idade', 'Sexo', 'Motivo / especialidade', 'Óbito', 'Terceiros', 'QTA']],
-    body: ordenar(data).reverse().map(d => [brData(d.data), DIAS_SEMANA[diaSemana(d.data)].slice(0, 3), d.hora, d.bairro, temIdade(d) ? d.idade : '—', d.sexo || '—', d.motivo || '—', d.obito ? 'Sim' : '—', d.terceiros ? 'Sim' : '—', d.qta ? 'Sim' : '—']),
+    body: ordenar(data).reverse().map(d => [brData(d.data), DIAS_SEMANA[diaSemana(d.data)].slice(0, 3), d.hora, d.bairro, temIdade(d) ? d.idade : '—', d.sexo || '—', especialidade(d), d.obito ? 'Sim' : '—', d.terceiros ? 'Sim' : '—', d.qta ? 'Sim' : '—']),
     startY: 22,
     margin: { left: M, right: M, top: 22 },
     theme: 'striped',
-    styles: { fontSize: 8.5, cellPadding: 1.8 },
-    headStyles: { fillColor: RED, textColor: 255 },
+    styles: { fontSize: 8.5, cellPadding: 1.8, halign: 'center', valign: 'middle' },
+    headStyles: { fillColor: RED, textColor: 255, halign: 'center' },
     alternateRowStyles: { fillColor: [248, 249, 251] },
-    columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 14 }, 2: { cellWidth: 18 }, 3: { cellWidth: 55 }, 4: { cellWidth: 15, halign: 'right' }, 5: { cellWidth: 14, halign: 'center' }, 7: { cellWidth: 16, halign: 'center' } },
+    columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 14 }, 2: { cellWidth: 18 }, 3: { cellWidth: 55 }, 4: { cellWidth: 15 }, 5: { cellWidth: 14 }, 7: { cellWidth: 16 } },
     didParseCell: c => { if (c.section === 'body' && c.column.index === 7 && c.cell.raw === 'Sim') { c.cell.styles.textColor = RED; c.cell.styles.fontStyle = 'bold'; } },
     didDrawPage: () => cabecalhoPagina(pdf, 'Registros de atendimento', W, M, NAVY, ORANGE)
   });
